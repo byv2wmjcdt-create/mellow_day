@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f0f8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>mellow day｜24時間プランナー</title>
+<style>
+:root{--bg:#f7f3f8;--card:#fffdfd;--ink:#514b59;--muted:#918997;--line:#eee7f0;--lav:#c9b9dc;--lav2:#eee7f5;--beige:#e9dccb;--shadow:0 8px 28px #796a8420}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#f6f0f8,#faf6f0 65%,#f4eff7);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+header{padding:22px 18px 12px;max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center}h1{font-size:22px;margin:0;font-weight:750;letter-spacing:.03em}.sub{font-size:12px;color:var(--muted);margin-top:4px}
+main{max-width:760px;margin:auto;padding:8px 14px 100px}.card{background:var(--card);border:1px solid #fff;border-radius:22px;padding:16px;margin:10px 0;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.daybar{display:flex;gap:6px;overflow-x:auto;padding:8px 0 12px}.day{border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 12px;min-width:42px;color:var(--muted);font-weight:650}.day.active{background:var(--lav2);border-color:var(--lav);color:#6b587e}
+button{font:inherit;cursor:pointer;border:0}.primary{background:#8e78a6;color:white;border-radius:14px;padding:12px 16px;font-weight:650}.soft{background:var(--lav2);color:#6b587e;border-radius:12px;padding:10px 13px}.plain{background:transparent;color:var(--muted);padding:7px}.danger{color:#b56d78;background:#fbeced;border-radius:10px;padding:8px 10px}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#faf7fb;border-radius:15px;padding:11px}.stat b{display:block;font-size:19px;margin-top:3px}
+.chartwrap{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}.donut{width:min(68vw,250px);height:min(68vw,250px);border-radius:50%;position:relative;flex:none}.donut:after{content:"";position:absolute;inset:25%;background:var(--card);border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}.donutlabel{position:absolute;z-index:1;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:12px;color:var(--muted)}.donutlabel strong{font-size:23px;color:var(--ink)}
+.legend{display:grid;gap:7px;min-width:145px;flex:1}.legenditem{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:7px;flex:none}
+h2{font-size:16px;margin:0 0 12px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+input,select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0;width:100%}label{font-size:12px;color:var(--muted);display:block;margin:0 0 5px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields .wide{grid-column:1/-1}
+.list{display:grid;gap:8px}.event{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:14px;background:#fff}.event .bar{width:5px;align-self:stretch;border-radius:8px}.eventmain{flex:1;min-width:0}.eventname{font-weight:700}.eventmeta{font-size:12px;color:var(--muted);margin-top:3px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:999px;padding:8px 11px;background:white;font-size:13px}.chip.selected{background:var(--lav2);border-color:var(--lav);color:#6b587e}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fffFfB;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));z-index:5}.tab{background:transparent;color:var(--muted);padding:9px 13px;border-radius:12px;font-size:13px}.tab.active{background:var(--lav2);color:#6b587e;font-weight:700}
+.panel{display:none}.panel.active{display:block}
+/* 期間別一覧 */
+.period-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.period-controls label{margin-bottom:5px}
+.period-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.period-total{background:#faf7fb;border-radius:14px;padding:10px 11px;min-width:0}
+.period-total .name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.period-total b{display:block;font-size:16px;margin-top:4px}
+.timeline-scroll{overflow-x:auto;padding-bottom:5px;-webkit-overflow-scrolling:touch}
+.timeline-inner{min-width:680px}
+.time-head,.period-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center}
+.time-head{margin:4px 0 7px;color:var(--muted);font-size:10px}
+.time-labels{display:grid;grid-template-columns:repeat(7,1fr)}
+.time-labels span{text-align:left}
+.period-row{margin:0 0 7px}
+.period-date{font-size:11px;font-weight:700;line-height:1.35;text-align:center;color:#6b587e;background:var(--lav2);border-radius:9px;padding:7px 2px}
+.period-track{height:30px;position:relative;border:1px solid #eee7f0;border-radius:8px;overflow:hidden;background-color:#fff;background-image:linear-gradient(to right,transparent calc(100% - 1px),#eee7f0 calc(100% - 1px));background-size:calc(100% / 24) 100%}
+.period-segment{position:absolute;top:2px;bottom:2px;border:1.5px solid #29252d;border-radius:3px;min-width:2px;box-sizing:border-box;opacity:1}
+.period-empty{text-align:center;color:var(--muted);font-size:13px;padding:18px}
+.template-tools{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin:10px 0}
+.template-picker{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.template-list{display:grid;gap:8px;margin:12px 0}
+.template-choice{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink)}
+.template-choice.selected{border-color:var(--lav);background:var(--lav2);color:#6b587e;font-weight:700}
+.template-choice small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.selected-dates{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 12px}
+.date-chip{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:999px;background:var(--lav2);color:#6b587e;font-size:12px}
+.date-chip button{background:transparent;color:#6b587e;padding:0 2px;font-size:15px}
+.template-chart-card{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.template-chart-card .chartwrap{gap:14px}
+@media(max-width:520px){.template-tools,.template-picker{grid-template-columns:1fr}.template-tools button,.template-picker button{width:100%}}
+@media(max-width:520px){.period-controls{grid-template-columns:1fr 1fr}.period-controls button{grid-column:1/-1}.period-total b{font-size:14px}}.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}.modal{position:fixed;inset:0;background:#30283a66;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.modal.open{display:flex}.sheet{background:var(--bg);border-radius:24px 24px 18px 18px;padding:18px;width:min(100%,560px);max-height:88vh;overflow:auto}.sheet h2{font-size:18px}.formactions{display:flex;gap:8px;margin-top:14px}.formactions button{flex:1}.catrow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.swatches{display:flex;gap:8px;flex-wrap:wrap}.swatch{width:28px;height:28px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #ddd}.swatch.chosen{box-shadow:0 0 0 2px #756184}
+@media(min-width:620px){.summary{grid-template-columns:repeat(4,1fr)}.modal{align-items:center}}
+</style>
+</head>
+<body>
+<header><div><h1>mellow day <span style="font-size:15px">☁️</span></h1><div class="sub">わたしの24時間プランナー</div></div><button class="soft" id="todayBtn">今日に戻る</button></header>
+<main>
+ <div class="daybar" id="daybar"></div>
+ <section class="panel active" id="planPanel">
+  <div class="card">
+   <div class="sectionhead"><div><h2 id="dateTitle">今日の時間配分</h2><div class="small muted" id="weekdayTitle"></div></div><button class="soft" id="addBtn">＋ 予定を追加</button></div>
+   <div class="chartwrap"><div class="donut" id="donut"><div class="donutlabel"><strong>24時間</strong><span>1日の配分</span></div></div><div class="legend" id="legend"></div></div>
+  </div>
+  <div class="summary" id="summary"></div>
+  <div class="card"><div class="sectionhead"><h2>今日の予定</h2><span class="small muted" id="eventCount"></span></div><div class="list" id="events"></div></div>
+ </section>
+ <section class="panel" id="periodPanel">
+  <div class="card">
+   <div class="sectionhead"><div><h2>期間別スケジュール</h2><div class="small muted">指定した期間の予定を一覧で確認</div></div></div>
+   <div class="period-controls">
+    <div><label for="periodStart">開始日</label><input type="date" id="periodStart"></div>
+    <div><label for="periodEnd">終了日</label><input type="date" id="periodEnd"></div>
+    <button class="primary" id="showPeriod">この期間を表示</button>
+   </div>
+  </div>
+  <div class="card"><div class="sectionhead"><h2>期間中のカテゴリー合計</h2><span class="small muted" id="periodCount"></span></div><div class="period-totals" id="periodTotals"></div></div>
+  <div class="card"><div class="sectionhead"><h2>日別タイムライン</h2><span class="small muted">0:00〜24:00</span></div><div class="timeline-scroll"><div class="timeline-inner"><div class="time-head"><span>日付</span><div class="time-labels"><span>0:00</span><span>4:00</span><span>8:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>24:00</span></div></div><div id="periodRows"></div></div></div></div>
+ </section>
+ <section class="panel" id="historyPanel"><div class="card"><div class="sectionhead"><h2>予定の履歴</h2><span class="small muted">タップして追加</span></div><div class="list" id="history"></div></div></section>
+ <section class="panel" id="categoryPanel"><div class="card"><div class="sectionhead"><h2>カテゴリー</h2><button class="soft" id="addCatBtn">＋ 追加</button></div><div id="categories"></div></div></section>
+ <section class="panel" id="templatePanel">
+  <div class="card">
+   <h2>マイテンプレート</h2>
+   <p class="small muted">好きな名前で予定を保存して、複数の日付にまとめて適用できます。</p>
+   <div class="template-tools">
+    <div><label for="templateSourceDate">テンプレートにする日付</label><input type="date" id="templateSourceDate"></div>
+    <button class="soft" id="saveTemplate">この日の予定を保存</button>
+   </div>
+   <div class="template-picker">
+    <div><label for="templateName">テンプレート名</label><input id="templateName" placeholder="例：平日・学校がある日"></div>
+    <button class="soft" id="newTemplate">＋ 新規作成</button>
+   </div>
+   <div class="template-list" id="templateChoices"></div>
+   <div class="template-chart-card">
+    <div class="sectionhead"><b id="templateTitle">テンプレートを選択してください</b><span class="small muted" id="templateEventCount"></span></div>
+    <div class="chartwrap"><div class="donut" id="templateDonut"><div class="donutlabel"><strong>24時間</strong><span>1日の配分</span></div></div><div class="legend" id="templateLegend"></div></div>
+    <div class="row between" style="margin-top:12px"><span class="small muted">選択中テンプレート</span><button class="danger" id="deleteTemplate">削除</button></div>
+   </div>
+  </div>
+  <div class="card">
+   <h2>適用する日付</h2>
+   <p class="small muted">日付を1日ずつ追加できます。複数選んで一括適用できます。</p>
+   <div class="template-tools">
+    <div><label for="applyDate">追加する日付</label><input type="date" id="applyDate"></div>
+    <button class="soft" id="addApplyDate">＋ 日付を追加</button>
+   </div>
+   <div class="selected-dates" id="selectedApplyDates"><span class="small muted">まだ日付が選択されていません。</span></div>
+   <button class="primary" id="applyTemplate" style="width:100%">選択した日付にまとめて適用</button>
+  </div>
+ </section>
+</main>
+<nav class="tabs"><button class="tab active" data-tab="plan">今日</button><button class="tab" data-tab="period">期間一覧</button><button class="tab" data-tab="history">履歴</button><button class="tab" data-tab="category">カテゴリー</button><button class="tab" data-tab="template">テンプレート</button></nav>
+<div class="modal" id="modal"><div class="sheet"><div class="row between"><h2 id="modalTitle">予定を追加</h2><button class="plain" id="closeModal">✕</button></div><form id="eventForm"><input type="hidden" id="eventId"><div class="fields">
+<div><label>予定名</label><input id="eventName" required placeholder="例：数学"></div>
+<div><label>カテゴリー</label><select id="eventCategory"></select></div>
+<div><label>開始時刻（24時間）</label><input id="startTime" type="time" value="09:00" required></div>
+<div><label>終了時刻</label><input id="endTime" type="time" value="10:00" required></div>
+<div class="wide small muted">※終了時刻が開始時刻より早い場合は、翌日終了として扱います。</div>
+</div><div class="formactions"><button type="button" class="soft" id="cancelForm">キャンセル</button><button class="primary" type="submit">保存する</button></div></form></div></div>
+<div class="modal" id="catModal"><div class="sheet"><div class="row between"><h2 id="catModalTitle">カテゴリーを追加</h2><button class="plain" id="closeCat">✕</button></div><label>カテゴリー名</label><input id="catName" placeholder="例：勉強"><label style="margin-top:12px">色</label><div class="swatches" id="swatches"></div><div class="formactions"><button class="soft" id="cancelCat">キャンセル</button><button class="primary" id="saveCat">保存する</button></div></div></div>
+<script>
+const colors=['#c9b9dc','#b8c9b2','#e7c9a8','#d9b7c9','#a9c5d5','#e4d49e','#c2b8a8','#b8b5d8','#e6b9ad'];
+const defaultCats=[['勉強',colors[0]],['睡眠',colors[1]],['食事',colors[2]],['休憩',colors[3]],['身支度',colors[4]],['自由時間',colors[5]],['その他',colors[6]]];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('mellow_'+k))??d}catch{return d}};
+let cats=load('cats',defaultCats.map((x,i)=>({id:'c'+i,name:x[0],color:x[1]})));
+let days=load('days',{}), history=load('history',[]);
+const weekdays=['月','火','水','木','金','土','日'];
+const loadedTemplates=load('templates',{});
+let templates=Array.isArray(loadedTemplates)?loadedTemplates:Object.entries(loadedTemplates).map(([day,events])=>({
+ id:'legacy-'+day,name:(weekdays[Number(day)]||'旧')+'曜日',events:Array.isArray(events)?events:[]
+}));
+let selectedDate=iso(new Date()), selectedTemplateId=null, applyDates=[], chosenColor=colors[0], editingCat=null;
+const periodStartDefault=new Date(new Date().getFullYear(),11,3);
+const periodEndDefault=new Date(new Date().getFullYear()+1,0,17);
+function localDateInput(d){return iso(d)}
+document.getElementById('periodStart').value=localDateInput(periodStartDefault);
+document.getElementById('periodEnd').value=localDateInput(periodEndDefault);
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dateObj(s){let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function keyDate(s){return days[s]||[]}
+function save(){localStorage.setItem('mellow_cats',JSON.stringify(cats));localStorage.setItem('mellow_days',JSON.stringify(days));localStorage.setItem('mellow_history',JSON.stringify(history));localStorage.setItem('mellow_templates',JSON.stringify(templates))}
+function mins(t){let [h,m]=t.split(':').map(Number);return h*60+m}
+function dur(e){let a=mins(e.start),b=mins(e.end);return (b<=a?b+1440:b)-a}
+function fmt(n){let h=Math.floor(n/60),m=n%60;return (h?h+'時間':'')+(m?m+'分':h?'':'0分')}
+function cat(id){return cats.find(c=>c.id===id)||cats[cats.length-1]}
+function dayName(s){let d=dateObj(s);return weekdays[(d.getDay()+6)%7]+'曜日'}
+function renderDays(){let d=dateObj(selectedDate),html='';for(let i=-2;i<=4;i++){let x=new Date(d);x.setDate(d.getDate()+i);let s=iso(x);html+=`<button class="day ${s===selectedDate?'active':''}" data-date="${s}">${x.getMonth()+1}/${x.getDate()}<br>${weekdays[(x.getDay()+6)%7]}</button>`}document.getElementById('daybar').innerHTML=html;document.querySelectorAll('.day').forEach(b=>b.onclick=()=>{selectedDate=b.dataset.date;render()})}
+function render(){renderDays();let es=keyDate(selectedDate).slice().sort((a,b)=>mins(a.start)-mins(b.start));document.getElementById('dateTitle').textContent=dateObj(selectedDate).getMonth()+1+'月'+dateObj(selectedDate).getDate()+'日の時間配分';document.getElementById('weekdayTitle').textContent=dayName(selectedDate);
+let segments=[],cursor=0;es.forEach(e=>{let a=mins(e.start),b=a+dur(e);if(a>cursor)segments.push({start:cursor,end:a,color:'#eee9ef'});segments.push({start:a,end:Math.min(b,1440),color:cat(e.cat).color});cursor=Math.max(cursor,Math.min(b,1440))});if(cursor<1440)segments.push({start:cursor,end:1440,color:'#eee9ef'});
+let stops=[],pos=0;segments.forEach(s=>{stops.push(`${s.color} ${pos/1440*100}% ${s.end/1440*100}%`);pos=s.end});document.getElementById('donut').style.background=`conic-gradient(${stops.join(',')})`;
+let totals={};es.forEach(e=>totals[e.cat]=(totals[e.cat]||0)+dur(e));document.getElementById('legend').innerHTML=cats.filter(c=>totals[c.id]).map(c=>`<div class="legenditem"><span><i class="dot" style="background:${c.color}"></i>${esc(c.name)}</span><b>${fmt(totals[c.id])}</b></div>`).join('')||'<div class="muted small">予定を追加すると表示されます</div>';
+document.getElementById('summary').innerHTML=`<div class="stat"><span class="small muted">登録予定</span><b>${es.length}件</b></div><div class="stat"><span class="small muted">予定の合計</span><b>${fmt(es.reduce((n,e)=>n+dur(e),0))}</b></div><div class="stat"><span class="small muted">空き時間</span><b>${fmt(Math.max(0,1440-es.reduce((n,e)=>n+dur(e),0)))}</b></div><div class="stat"><span class="small muted">曜日</span><b>${dayName(selectedDate)}</b></div>`;
+document.getElementById('eventCount').textContent=es.length+'件';document.getElementById('events').innerHTML=es.map(e=>`<div class="event"><i class="bar" style="background:${cat(e.cat).color}"></i><div class="eventmain"><div class="eventname">${esc(e.name)}</div><div class="eventmeta">${e.start}–${e.end} ・ ${esc(cat(e.cat).name)} ・ ${fmt(dur(e))}</div></div><button class="soft" data-edit="${e.id}">編集</button><button class="danger" data-del="${e.id}">削除</button></div>`).join('')||'<div class="empty">まだ予定がありません。<br>「予定を追加」から登録してみよう ☁️</div>';
+document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEvent(b.dataset.edit));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{days[selectedDate]=keyDate(selectedDate).filter(e=>e.id!==b.dataset.del);save();render()});
+renderHistory();renderCats();renderTemplates()}
+function renderPeriod(){
+ const start=document.getElementById('periodStart').value,end=document.getElementById('periodEnd').value;
+ const totals={},daysList=[];let eventCount=0;
+ if(!start||!end||start>end){document.getElementById('periodRows').innerHTML='<div class="period-empty">開始日と終了日を正しく選択してください。</div>';document.getElementById('periodTotals').innerHTML='';document.getElementById('periodCount').textContent='';return}
+ let cur=dateObj(start),last=dateObj(end),guard=0;
+ while(cur<=last&&guard++<500){const key=iso(cur),events=keyDate(key).slice().sort((a,b)=>mins(a.start)-mins(b.start));daysList.push({key,date:new Date(cur),events});events.forEach(e=>{eventCount++;totals[e.cat]=(totals[e.cat]||0)+dur(e)});cur.setDate(cur.getDate()+1)}
+ document.getElementById('periodCount').textContent=daysList.length+'日間 ・ '+eventCount+'件';
+ const usedCats=cats.filter(c=>totals[c.id]>0);
+ document.getElementById('periodTotals').innerHTML=usedCats.length?usedCats.map(c=>`<div class="period-total"><div class="name"><i class="dot" style="background:${c.color}"></i>${esc(c.name)}</div><b>${fmt(totals[c.id])}</b></div>`).join(''):'<div class="period-empty">この期間に登録された予定はありません。</div>';
+ document.getElementById('periodRows').innerHTML=daysList.map(day=>{
+  const d=day.date,label=(d.getMonth()+1)+'/'+d.getDate(),wd=weekdays[(d.getDay()+6)%7];
+  const bars=day.events.map(e=>{const a=mins(e.start),b=Math.min(1440,a+dur(e));if(a>=1440||b<=a)return '';const c=cat(e.cat);return `<div class="period-segment" title="${esc(e.name)} ${e.start}–${e.end} / ${esc(c.name)}" style="left:${a/1440*100}%;width:${Math.max(0,(b-a)/1440*100)}%;background:${c.color}"></div>`}).join('');
+  return `<div class="period-row"><div class="period-date">${label}<br><span style="font-weight:500">${wd}</span></div><div class="period-track">${bars}</div></div>`
+ }).join('')||'<div class="period-empty">表示できる日付がありません。</div>';
+}
+document.getElementById('showPeriod').onclick=renderPeriod;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function populateCats(){document.getElementById('eventCategory').innerHTML=cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+function openEvent(e){populateCats();document.getElementById('modalTitle').textContent=e?'予定を編集':'予定を追加';document.getElementById('eventId').value=e?.id||'';document.getElementById('eventName').value=e?.name||'';document.getElementById('eventCategory').value=e?.cat||cats[0]?.id;document.getElementById('startTime').value=e?.start||'09:00';document.getElementById('endTime').value=e?.end||'10:00';document.getElementById('modal').classList.add('open')}
+function editEvent(id){openEvent(keyDate(selectedDate).find(e=>e.id===id))}
+document.getElementById('addBtn').onclick=()=>openEvent();document.getElementById('closeModal').onclick=document.getElementById('cancelForm').onclick=()=>document.getElementById('modal').classList.remove('open');
+document.getElementById('eventForm').onsubmit=e=>{e.preventDefault();let id=document.getElementById('eventId').value||crypto.randomUUID(),name=document.getElementById('eventName').value.trim(),catid=document.getElementById('eventCategory').value,start=document.getElementById('startTime').value,end=document.getElementById('endTime').value;if(!name||!start||!end)return;let obj={id,name,cat:catid,start,end};let arr=keyDate(selectedDate).filter(x=>x.id!==id);arr.push(obj);days[selectedDate]=arr;let h=history.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.cat===catid);if(h){h.start=start;h.end=end;h.used=Date.now()}else history.unshift({name,cat:catid,start,end,used:Date.now()});history=history.slice(0,80);save();document.getElementById('modal').classList.remove('open');render()};
+function renderHistory(){let el=document.getElementById('history');el.innerHTML=history.length?history.map((h,i)=>`<div class="event"><i class="bar" style="background:${cat(h.cat).color}"></i><div class="eventmain"><div class="eventname">${esc(h.name)}</div><div class="eventmeta">${h.start}–${h.end} ・ ${esc(cat(h.cat).name)} ・ ${fmt(dur(h))}</div></div><button class="soft" data-use="${i}">＋追加</button><button class="plain" data-hdel="${i}">✕</button></div>`).join(''):'<div class="empty">予定を登録すると、ここに履歴が残ります。</div>';document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{let h=history[+b.dataset.use];openEvent({...h,id:''})});document.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>{history.splice(+b.dataset.hdel,1);save();renderHistory()})}
+function renderCats(){document.getElementById('categories').innerHTML=cats.map(c=>`<div class="catrow"><span><i class="dot" style="background:${c.color}"></i>${esc(c.name)}</span><span><button class="soft" data-cedit="${c.id}">編集</button> <button class="plain" data-cdel="${c.id}">削除</button></span></div>`).join('');document.querySelectorAll('[data-cedit]').forEach(b=>b.onclick=()=>openCat(b.dataset.cedit));document.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>{if(cats.length<2)return alert('カテゴリーは最低1つ必要です');if(!confirm('このカテゴリーを削除しますか？登録済み予定は「その他」に変更されます。'))return;let id=b.dataset.cdel,fallback=cats.find(c=>c.id!==id).id;Object.keys(days).forEach(k=>days[k].forEach(e=>{if(e.cat===id)e.cat=fallback}));templates.forEach(t=>(t.events||[]).forEach(e=>{if(e.cat===id)e.cat=fallback}));history.forEach(e=>{if(e.cat===id)e.cat=fallback});cats=cats.filter(c=>c.id!==id);save();render()})}
+function openCat(id){editingCat=id||null;let c=cats.find(x=>x.id===id);document.getElementById('catModalTitle').textContent=c?'カテゴリーを編集':'カテゴリーを追加';document.getElementById('catName').value=c?.name||'';chosenColor=c?.color||colors[0];renderSwatches();document.getElementById('catModal').classList.add('open')}
+function renderSwatches(){document.getElementById('swatches').innerHTML=colors.map(c=>`<button type="button" class="swatch ${chosenColor===c?'chosen':''}" style="background:${c}" data-color="${c}"></button>`).join('');document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{chosenColor=b.dataset.color;renderSwatches()})}
+document.getElementById('addCatBtn').onclick=()=>openCat();document.getElementById('closeCat').onclick=document.getElementById('cancelCat').onclick=()=>document.getElementById('catModal').classList.remove('open');document.getElementById('saveCat').onclick=()=>{let name=document.getElementById('catName').value.trim();if(!name)return alert('カテゴリー名を入力してね');if(editingCat){let c=cats.find(x=>x.id===editingCat);c.name=name;c.color=chosenColor}else cats.push({id:crypto.randomUUID(),name,color:chosenColor});save();document.getElementById('catModal').classList.remove('open');render()};
+function templateById(id){return templates.find(t=>t.id===id)||null}
+function renderTemplateChart(arr){
+ const es=(arr||[]).slice().sort((a,b)=>mins(a.start)-mins(b.start));
+ let segments=[],cursor=0;
+ es.forEach(e=>{
+  const a=mins(e.start),b=a+dur(e),end=Math.min(b,1440);
+  if(a>cursor)segments.push({start:cursor,end:a,color:'#eee9ef'});
+  if(a<1440&&end>a)segments.push({start:a,end,color:cat(e.cat).color});
+  cursor=Math.max(cursor,end);
+ });
+ if(cursor<1440)segments.push({start:cursor,end:1440,color:'#eee9ef'});
+ if(!segments.length)segments=[{start:0,end:1440,color:'#eee9ef'}];
+ const stops=segments.map(s=>`${s.color} ${s.start/1440*100}% ${s.end/1440*100}%`);
+ document.getElementById('templateDonut').style.background=`conic-gradient(${stops.join(',')})`;
+ const totals={};es.forEach(e=>totals[e.cat]=(totals[e.cat]||0)+dur(e));
+ document.getElementById('templateLegend').innerHTML=cats.filter(c=>totals[c.id]).map(c=>`<div class="legenditem"><span><i class="dot" style="background:${c.color}"></i>${esc(c.name)}</span><b>${fmt(totals[c.id])}</b></div>`).join('')||'<div class="muted small">予定が登録されていません</div>';
+ document.getElementById('templateEventCount').textContent=es.length+'件';
+}
+function renderTemplateDates(){
+ const el=document.getElementById('selectedApplyDates');
+ el.innerHTML=applyDates.length?applyDates.map(d=>`<span class="date-chip">${d.slice(5).replace('-','/')} <button type="button" aria-label="削除" data-remove-date="${d}">×</button></span>`).join(''):'<span class="small muted">まだ日付が選択されていません。</span>';
+ el.querySelectorAll('[data-remove-date]').forEach(b=>b.onclick=()=>{applyDates=applyDates.filter(d=>d!==b.dataset.removeDate);renderTemplateDates()});
+}
+function renderTemplates(){
+ const choices=document.getElementById('templateChoices');
+ choices.innerHTML=templates.length?templates.map(t=>`<button type="button" class="template-choice ${t.id===selectedTemplateId?'selected':''}" data-template-id="${esc(t.id)}"><span style="font-size:18px">◷</span><span>${esc(t.name)}<small>${(t.events||[]).length}件の予定</small></span></button>`).join(''):'<div class="empty">テンプレートはまだありません。日付を選んで「この日の予定を保存」から作成できます。</div>';
+ choices.querySelectorAll('[data-template-id]').forEach(b=>b.onclick=()=>{selectedTemplateId=b.dataset.templateId;const t=templateById(selectedTemplateId);document.getElementById('templateName').value=t?.name||'';renderTemplates()});
+ const t=templateById(selectedTemplateId);
+ document.getElementById('templateTitle').textContent=t?t.name:'テンプレートを選択してください';
+ if(t)document.getElementById('templateName').value=t.name;
+ renderTemplateChart(t?.events||[]);
+ document.getElementById('deleteTemplate').disabled=!t;
+ document.getElementById('deleteTemplate').style.opacity=t?1:.45;
+}
+document.getElementById('templateSourceDate').value=selectedDate;
+document.getElementById('templateSourceDate').addEventListener('change',e=>{if(e.target.value)selectedDate=e.target.value;});
+document.getElementById('applyDate').value=selectedDate;
+document.getElementById('newTemplate').onclick=()=>{
+ selectedTemplateId=null;
+ document.getElementById('templateName').value='';
+ renderTemplates();
+ document.getElementById('templateName').focus();
+};
+document.getElementById('saveTemplate').onclick=()=>{
+ const name=document.getElementById('templateName').value.trim();
+ const sourceDate=document.getElementById('templateSourceDate').value;
+ if(!name)return alert('テンプレート名を入力してください。');
+ if(!sourceDate)return alert('元にする日付を選択してください。');
+ const events=keyDate(sourceDate).map(({name,cat,start,end})=>({name,cat,start,end}));
+ let t=templateById(selectedTemplateId);
+ if(t){
+  if(!confirm(`「${t.name}」を${sourceDate}の予定で上書きしますか？`))return;
+  t.name=name;t.events=events;
+ }else{
+  t={id:crypto.randomUUID(),name,events};templates.push(t);selectedTemplateId=t.id;
+ }
+ save();renderTemplates();alert('テンプレートを保存しました。');
+};
+document.getElementById('deleteTemplate').onclick=()=>{
+ const t=templateById(selectedTemplateId);if(!t)return;
+ if(!confirm(`「${t.name}」を削除しますか？`))return;
+ templates=templates.filter(x=>x.id!==selectedTemplateId);selectedTemplateId=null;save();renderTemplates();
+};
+document.getElementById('addApplyDate').onclick=()=>{
+ const d=document.getElementById('applyDate').value;
+ if(!d)return alert('追加する日付を選択してください。');
+ if(applyDates.includes(d))return alert('その日付はすでに追加されています。');
+ applyDates.push(d);applyDates.sort();renderTemplateDates();
+};
+document.getElementById('applyTemplate').onclick=()=>{
+ const t=templateById(selectedTemplateId);
+ if(!t)return alert('適用するテンプレートを選択してください。');
+ if(!t.events?.length)return alert('このテンプレートには予定がありません。');
+ if(!applyDates.length)return alert('適用する日付を1日以上追加してください。');
+ if(!confirm(`「${t.name}」を ${applyDates.length} 日に適用します。選択した日付にある既存の予定は置き換わります。よろしいですか？`))return;
+ applyDates.forEach(date=>{days[date]=t.events.map(e=>({...e,id:crypto.randomUUID()}));});
+ save();render();alert(`${applyDates.length}日分にテンプレートを適用しました。`);
+};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab+'Panel'));document.getElementById('daybar').style.display=b.dataset.tab==='plan'?'flex':'none';if(b.dataset.tab==='period')renderPeriod();if(b.dataset.tab==='template'){document.getElementById('templateSourceDate').value=selectedDate;document.getElementById('applyDate').value=selectedDate;renderTemplates();renderTemplateDates()}});
+document.getElementById('todayBtn').onclick=()=>{selectedDate=iso(new Date());render()};
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.log('Service worker registration failed:',err)));}
+</script>
+</body></html>
